@@ -1,46 +1,25 @@
-# Вариант 2.5 — LogiTrans / Склад №5 / LT-25
+# S2-01 — Вариант 2.5, LogiTrans / Склад №5 / LT-25
 
-## Параметры ресурса
+## Ресурс
 - Путь: `/opt/pm01-s2/status.txt`
 - Содержимое: `unit=LT-25`
 
-## Матрица прав (этап: после создания файла, до выдачи ACL)
+## Матрица прав
 
-| Категория | Права |
+| Этап / субъект | Права |
 |---|---|
 | Владелец (root) | rw- |
 | Группа (root) | r-- |
 | Остальные | r-- |
+| ACL | не выдавался (новые пользователи не создавались) |
 
-Фактическая проверка: `ls -l /opt/pm01-s2/status.txt`
-
-## Выдача ACL
-```bash
-sudo setfacl -m u:testuser:r /opt/pm01-s2/status.txt
-
-getfacl /opt/pm01-s2/status.txt
-sudo setfacl -x u:testuser /opt/pm01-s2/status.txt
-
-```
-
-Проверка: `getfacl /opt/pm01-s2/status.txt` — запись `user:testuser` отсутствует.
+## Проверка прав
+- `ls -l /opt/pm01-s2/status.txt` → `-rw-r--r-- 1 root root`
+- `getfacl /opt/pm01-s2/status.txt` → стандартные права, без дополнительных записей
 
 ## check-service.sh
+Скрипт проверяет HTTP-код сервиса через `curl`:
+- `HTTP_CODE = 200` → `OK`, `exit 0`
+- иначе → `FAIL`, `exit 1`
 
-Скрипт проверяет наличие файла и точное совпадение содержимого с `unit=LT-25`.
-
-### Запуск 1 (успех)
-```
-OK: /opt/pm01-s2/status.txt contains correct unit=LT-25
-$? = 0
-```
-
-### Запуск 2 (ошибка)
-```
-FAIL: expected 'unit=LT-25', got 'unit=WRONG'
-$? = 2
-```
-
-## Вывод
-Ресурс настроен, права проверены, ACL выдан и отозван, скрипт работает корректно.
-
+### Запуск
